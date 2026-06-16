@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import { StyleSheet, Text, View, Switch, TouchableOpacity, ScrollView, SafeAreaView, Alert } from 'react-native';
+
+export default function App() {
+  const [length, setLength] = useState(12);
+  const [includeUppercase, setIncludeUppercase] = useState(true);
+  const [includeLowercase, setIncludeLowercase] = useState(true);
+  const [includeNumbers, setIncludeNumbers] = useState(true);
+  const [includeSymbols, setIncludeSymbols] = useState(false);
+  const [password, setPassword] = useState('');
+
+  const generatePassword = () => {
+    let charset = '';
+    if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
+    if (includeNumbers) charset += '0123456789';
+    if (includeSymbols) charset += '!@#$%^&*()_+~`|}{[]:;?><,./-=\\';
+
+    if (charset === '') {
+      setPassword('Selecione uma opção!');
+      return;
+    }
+
+    let generatedPassword = '';
+    for (let i = 0; i < length; i++) {
+      const randomIndex = Math.floor(Math.random() * charset.length);
+      generatedPassword += charset.charAt(randomIndex);
+    }
+    setPassword(generatedPassword);
+  };
+
+  const adjustLength = (amount) => {
+    const newLength = length + amount;
+    if (newLength >= 6 && newLength <= 30) {
+      setLength(newLength);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
+        <Text style={styles.title}>Gerador de Senhas</Text>
+
+        <View style={styles.card}>
+          <Text style={styles.passwordText}>{password || 'Clique em Gerar'}</Text>
+        </View>
+
+        <View style={styles.settingRow}>
+          <Text style={styles.settingText}>Comprimento: {length}</Text>
+          <View style={styles.counterContainer}>
+            <TouchableOpacity style={styles.counterButton} onPress={() => adjustLength(-1)}>
+              <Text style={styles.counterButtonText}>-</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.counterButton} onPress={() => adjustLength(1)}>
+              <Text style={styles.counterButtonText}>+</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.settingRow}>
+          <Text style={styles.settingText}>Maiúsculas</Text>
+          <Switch value={includeUppercase} onValueChange={setIncludeUppercase} />
+        </View>
+
+        <View style={styles.settingRow}>
+          <Text style={styles.settingText}>Minúsculas</Text>
+          <Switch value={includeLowercase} onValueChange={setIncludeLowercase} />
+        </View>
+
+        <View style={styles.settingRow}>
+          <Text style={styles.settingText}>Números</Text>
+          <Switch value={includeNumbers} onValueChange={setIncludeNumbers} />
+        </View>
+
+        <View style={styles.settingRow}>
+          <Text style={styles.settingText}>Símbolos</Text>
+          <Switch value={includeSymbols} onValueChange={setIncludeSymbols} />
+        </View>
+
+        <TouchableOpacity style={styles.generateButton} onPress={generatePassword}>
+          <Text style={styles.generateButtonText}>Gerar Senha</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F4F6F9',
+  },
+  scrollContainer: {
+    padding: 20,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginVertical: 20,
+    color: '#333',
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+  passwordText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+  },
+  settingRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    padding: 15,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  settingText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  counterContainer: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  counterButton: {
+    backgroundColor: '#007BFF',
+    width: 35,
+    height: 35,
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  counterButtonText: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  generateButton: {
+    backgroundColor: '#007BFF',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 15,
+  },
+  generateButtonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+});
